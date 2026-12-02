@@ -1,0 +1,204 @@
+@prefix eco:  <https://ecocollect.example.org/ontology#> .
+@prefix ex:   <https://ecocollect.example.org/id/> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix schema: <https://schema.org/> .
+
+# ---------------------------------------------------------------- ontology
+eco:RecyclingCategory a owl:Class ; rdfs:label "Recycling category" ;
+    rdfs:comment "A group of recyclable materials handled by the same stream." .
+eco:MaterialType a owl:Class ; rdfs:label "Material type" ;
+    rdfs:comment "A specific recyclable material a contributor can offer." .
+eco:CollectionPoint a owl:Class ; rdfs:subClassOf schema:Place ; rdfs:label "Collection point" ;
+    rdfs:comment "A depot or drop-off point that accepts certain materials." .
+eco:City a owl:Class ; rdfs:label "City" .
+
+eco:inCategory a owl:ObjectProperty ; rdfs:label "in category" ;
+    rdfs:domain eco:MaterialType ; rdfs:range eco:RecyclingCategory .
+eco:acceptsMaterial a owl:ObjectProperty ; rdfs:label "accepts material" ;
+    rdfs:domain eco:CollectionPoint ; rdfs:range eco:MaterialType .
+eco:acceptedAt a owl:ObjectProperty ; owl:inverseOf eco:acceptsMaterial ; rdfs:label "accepted at" .
+eco:locatedIn a owl:ObjectProperty ; rdfs:domain eco:CollectionPoint ; rdfs:range eco:City .
+eco:measuredIn a owl:DatatypeProperty ; rdfs:domain eco:MaterialType ; rdfs:range xsd:string .
+eco:minPickupQty a owl:DatatypeProperty ; rdfs:domain eco:MaterialType ; rdfs:range xsd:decimal .
+eco:openingHours a owl:DatatypeProperty ; rdfs:domain eco:CollectionPoint ; rdfs:range xsd:string .
+
+# ---------------------------------------------------------------- categories
+ex:category-plastics a eco:RecyclingCategory ;
+    rdfs:label "Plastics" ;
+    rdfs:comment "Rigid and flexible plastics identified by resin code." .
+
+ex:category-paper a eco:RecyclingCategory ;
+    rdfs:label "Paper & Cardboard" ;
+    rdfs:comment "Clean, dry fibre-based packaging and printed paper." .
+
+ex:category-metals a eco:RecyclingCategory ;
+    rdfs:label "Metals" ;
+    rdfs:comment "Ferrous and non-ferrous scrap and packaging." .
+
+ex:category-glass a eco:RecyclingCategory ;
+    rdfs:label "Glass" ;
+    rdfs:comment "Container glass sorted by colour." .
+
+ex:category-ewaste a eco:RecyclingCategory ;
+    rdfs:label "E-waste" ;
+    rdfs:comment "Electrical and electronic equipment and batteries." .
+
+ex:category-textiles a eco:RecyclingCategory ;
+    rdfs:label "Textiles" ;
+    rdfs:comment "Clothing and fabric offcuts for reuse or fibre recovery." .
+
+# ---------------------------------------------------------------- material types
+ex:material-PET-Bottles a eco:MaterialType ;
+    rdfs:label "PET Bottles" ;
+    eco:inCategory ex:category-plastics ;
+    eco:measuredIn "kg" ;
+    eco:minPickupQty "2.00"^^xsd:decimal .
+
+ex:material-HDPE-Containers a eco:MaterialType ;
+    rdfs:label "HDPE Containers" ;
+    eco:inCategory ex:category-plastics ;
+    eco:measuredIn "kg" ;
+    eco:minPickupQty "2.00"^^xsd:decimal .
+
+ex:material-Plastic-Film-Bags a eco:MaterialType ;
+    rdfs:label "Plastic Film & Bags" ;
+    eco:inCategory ex:category-plastics ;
+    eco:measuredIn "kg" ;
+    eco:minPickupQty "1.00"^^xsd:decimal .
+
+ex:material-Corrugated-Cardboard a eco:MaterialType ;
+    rdfs:label "Corrugated Cardboard" ;
+    eco:inCategory ex:category-paper ;
+    eco:measuredIn "kg" ;
+    eco:minPickupQty "5.00"^^xsd:decimal .
+
+ex:material-Office-Paper a eco:MaterialType ;
+    rdfs:label "Office Paper" ;
+    eco:inCategory ex:category-paper ;
+    eco:measuredIn "kg" ;
+    eco:minPickupQty "3.00"^^xsd:decimal .
+
+ex:material-Newspapers-Magazines a eco:MaterialType ;
+    rdfs:label "Newspapers & Magazines" ;
+    eco:inCategory ex:category-paper ;
+    eco:measuredIn "kg" ;
+    eco:minPickupQty "3.00"^^xsd:decimal .
+
+ex:material-Aluminium-Cans a eco:MaterialType ;
+    rdfs:label "Aluminium Cans" ;
+    eco:inCategory ex:category-metals ;
+    eco:measuredIn "kg" ;
+    eco:minPickupQty "1.00"^^xsd:decimal .
+
+ex:material-Steel-Tins a eco:MaterialType ;
+    rdfs:label "Steel Tins" ;
+    eco:inCategory ex:category-metals ;
+    eco:measuredIn "kg" ;
+    eco:minPickupQty "2.00"^^xsd:decimal .
+
+ex:material-Copper-Wire a eco:MaterialType ;
+    rdfs:label "Copper Wire" ;
+    eco:inCategory ex:category-metals ;
+    eco:measuredIn "kg" ;
+    eco:minPickupQty "1.00"^^xsd:decimal .
+
+ex:material-Clear-Glass-Bottles a eco:MaterialType ;
+    rdfs:label "Clear Glass Bottles" ;
+    eco:inCategory ex:category-glass ;
+    eco:measuredIn "kg" ;
+    eco:minPickupQty "5.00"^^xsd:decimal .
+
+ex:material-Coloured-Glass-Bottles a eco:MaterialType ;
+    rdfs:label "Coloured Glass Bottles" ;
+    eco:inCategory ex:category-glass ;
+    eco:measuredIn "kg" ;
+    eco:minPickupQty "5.00"^^xsd:decimal .
+
+ex:material-Mobile-Phones a eco:MaterialType ;
+    rdfs:label "Mobile Phones" ;
+    eco:inCategory ex:category-ewaste ;
+    eco:measuredIn "item" ;
+    eco:minPickupQty "1.00"^^xsd:decimal .
+
+ex:material-Laptops-Computers a eco:MaterialType ;
+    rdfs:label "Laptops & Computers" ;
+    eco:inCategory ex:category-ewaste ;
+    eco:measuredIn "item" ;
+    eco:minPickupQty "1.00"^^xsd:decimal .
+
+ex:material-Household-Batteries a eco:MaterialType ;
+    rdfs:label "Household Batteries" ;
+    eco:inCategory ex:category-ewaste ;
+    eco:measuredIn "kg" ;
+    eco:minPickupQty "0.50"^^xsd:decimal .
+
+ex:material-Used-Clothing a eco:MaterialType ;
+    rdfs:label "Used Clothing" ;
+    eco:inCategory ex:category-textiles ;
+    eco:measuredIn "kg" ;
+    eco:minPickupQty "3.00"^^xsd:decimal .
+
+# ---------------------------------------------------------------- cities
+ex:city-Abuja a eco:City ; rdfs:label "Abuja" .
+
+# ---------------------------------------------------------------- collection points
+ex:point-Wuse-Green-Depot a eco:CollectionPoint ;
+    rdfs:label "Wuse Green Depot" ;
+    schema:address "12 Recycling Way, Wuse II" ;
+    eco:locatedIn ex:city-Abuja ;
+    eco:openingHours "Mon-Sat 08:00-17:00" ;
+    eco:acceptsMaterial ex:material-PET-Bottles,
+        ex:material-HDPE-Containers,
+        ex:material-Plastic-Film-Bags,
+        ex:material-Corrugated-Cardboard,
+        ex:material-Office-Paper,
+        ex:material-Newspapers-Magazines,
+        ex:material-Aluminium-Cans,
+        ex:material-Steel-Tins .
+
+ex:point-Garki-Materials-Hub a eco:CollectionPoint ;
+    rdfs:label "Garki Materials Hub" ;
+    schema:address "4 Circular Close, Garki" ;
+    eco:locatedIn ex:city-Abuja ;
+    eco:openingHours "Mon-Fri 09:00-16:00" ;
+    eco:acceptsMaterial ex:material-Corrugated-Cardboard,
+        ex:material-Office-Paper,
+        ex:material-Newspapers-Magazines,
+        ex:material-Aluminium-Cans,
+        ex:material-Steel-Tins,
+        ex:material-Copper-Wire,
+        ex:material-Clear-Glass-Bottles,
+        ex:material-Coloured-Glass-Bottles .
+
+ex:point-Gwarinpa-E-Waste-Centre a eco:CollectionPoint ;
+    rdfs:label "Gwarinpa E-Waste Centre" ;
+    schema:address "88 Circuit Road, Gwarinpa" ;
+    eco:locatedIn ex:city-Abuja ;
+    eco:openingHours "Tue-Sat 10:00-18:00" ;
+    eco:acceptsMaterial ex:material-Copper-Wire,
+        ex:material-Mobile-Phones,
+        ex:material-Laptops-Computers,
+        ex:material-Household-Batteries .
+
+ex:point-Kubwa-Community-Drop-off a eco:CollectionPoint ;
+    rdfs:label "Kubwa Community Drop-off" ;
+    schema:address "Plot 7 Market Lane, Kubwa" ;
+    eco:locatedIn ex:city-Abuja ;
+    eco:openingHours "Sat 08:00-14:00" ;
+    eco:acceptsMaterial ex:material-PET-Bottles,
+        ex:material-HDPE-Containers,
+        ex:material-Aluminium-Cans,
+        ex:material-Clear-Glass-Bottles,
+        ex:material-Coloured-Glass-Bottles,
+        ex:material-Used-Clothing .
+
+ex:point-Jabi-Textile-Exchange a eco:CollectionPoint ;
+    rdfs:label "Jabi Textile Exchange" ;
+    schema:address "21 Lakeside Drive, Jabi" ;
+    eco:locatedIn ex:city-Abuja ;
+    eco:openingHours "Mon-Sat 09:00-17:00" ;
+    eco:acceptsMaterial ex:material-Used-Clothing .
+

@@ -1,0 +1,6 @@
+# q1_points_for_material.rq
+point                                                            | pointName                | address                   | hours              
+-----------------------------------------------------------------+--------------------------+---------------------------+--------------------
+https://ecocollect.example.org/id/point-Kubwa-Community-Drop-off | Kubwa Community Drop-off | Plot 7 Market Lane, Kubwa | Sat 08:00-14:00    
+https://ecocollect.example.org/id/point-Wuse-Green-Depot         | Wuse Green Depot         | 12 Recycling Way, Wuse II | Mon-Sat 08:00-17:00
+(2 rows)

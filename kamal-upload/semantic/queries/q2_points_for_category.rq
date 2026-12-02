@@ -1,0 +1,20 @@
+# Query 2: Which collection points accept materials in a selected recycling category?
+# Selected category: "Plastics".  Joins two relationships:
+#   eco:acceptsMaterial (CollectionPoint -> MaterialType)  and
+#   eco:inCategory      (MaterialType    -> RecyclingCategory)
+PREFIX eco:  <https://ecocollect.example.org/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?pointName (COUNT(DISTINCT ?material) AS ?materialCount)
+       (GROUP_CONCAT(DISTINCT ?materialName; separator=", ") AS ?acceptedMaterials)
+WHERE {
+  ?category a eco:RecyclingCategory ;
+            rdfs:label "Plastics" .
+  ?material eco:inCategory ?category ;
+            rdfs:label ?materialName .
+  ?point    a eco:CollectionPoint ;
+            eco:acceptsMaterial ?material ;
+            rdfs:label ?pointName .
+}
+GROUP BY ?pointName
+ORDER BY DESC(?materialCount) ?pointName

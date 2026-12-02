@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  EcoCollect PickupStatus service contract (WSDL 1.1, SOAP 1.1, document/literal wrapped).
+  Read-only. Access rules are identical to GET /api/pickup-requests/{id}:
+    - caller must be signed in (session cookie ECOSESSID)
+    - contributors may only query their own requests; officers and admins may query any
+-->
+<definitions name="PickupStatusService"
+             targetNamespace="urn:ecocollect:pickup"
+             xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:tns="urn:ecocollect:pickup"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <types>
+    <xsd:schema targetNamespace="urn:ecocollect:pickup" elementFormDefault="qualified">
+      <xsd:element name="GetPickupStatus">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="requestId" type="xsd:int"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:element name="GetPickupStatusResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="requestId"       type="xsd:int"/>
+            <xsd:element name="reference"       type="xsd:string"/>
+            <xsd:element name="status"          type="tns:PickupStatus"/>
+            <xsd:element name="material"        type="xsd:string"/>
+            <xsd:element name="category"        type="xsd:string"/>
+            <xsd:element name="unit"            type="xsd:string"/>
+            <xsd:element name="estimatedQty"    type="xsd:decimal"/>
+            <xsd:element name="collectedQty"    type="xsd:decimal" minOccurs="0" nillable="true"/>
+            <xsd:element name="scheduledDate"   type="xsd:date"    minOccurs="0" nillable="true"/>
+            <xsd:element name="collectionPoint" type="xsd:string"  minOccurs="0" nillable="true"/>
+            <xsd:element name="lastUpdated"     type="xsd:dateTime"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <xsd:simpleType name="PickupStatus">
+        <xsd:restriction base="xsd:string">
+          <xsd:enumeration value="pending"/>
+          <xsd:enumeration value="scheduled"/>
+          <xsd:enumeration value="collected"/>
+          <xsd:enumeration value="cancelled"/>
+          <xsd:enumeration value="rejected"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+    </xsd:schema>
+  </types>
+
+  <message name="GetPickupStatusInput">
+    <part name="parameters" element="tns:GetPickupStatus"/>
+  </message>
+  <message name="GetPickupStatusOutput">
+    <part name="parameters" element="tns:GetPickupStatusResponse"/>
+  </message>
+
+  <portType name="PickupStatusPortType">
+    <operation name="GetPickupStatus">
+      <documentation>Returns the current status of one pickup request. Faults: Client.Unauthenticated, Client.NotFound, Client.InvalidArgument.</documentation>
+      <input  message="tns:GetPickupStatusInput"/>
+      <output message="tns:GetPickupStatusOutput"/>
+    </operation>
+  </portType>
+
+  <binding name="PickupStatusBinding" type="tns:PickupStatusPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="GetPickupStatus">
+      <soap:operation soapAction="urn:ecocollect:pickup#GetPickupStatus"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+
+  <service name="PickupStatusService">
+    <port name="PickupStatusPort" binding="tns:PickupStatusBinding">
+      <soap:address location="http://127.0.0.1:8000/soap/server.php"/>
+    </port>
+  </service>
+</definitions>

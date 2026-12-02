@@ -1,0 +1,8 @@
+Triples:                 182
+Distinct URI resources:  44
+Domain classes (owl):    4 -> City, CollectionPoint, MaterialType, RecyclingCategory
+Class instances:         27
+  City                 1 instances
+  CollectionPoint      5 instances
+  MaterialType         15 instances
+  RecyclingCategory    6 instances

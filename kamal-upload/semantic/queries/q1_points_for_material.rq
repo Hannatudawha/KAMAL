@@ -1,0 +1,17 @@
+# Query 1: Which collection points accept a selected material?
+# Selected material: "PET Bottles"  (change the literal to query another material)
+PREFIX eco:    <https://ecocollect.example.org/ontology#>
+PREFIX rdfs:   <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX schema: <https://schema.org/>
+
+SELECT ?point ?pointName ?address ?hours
+WHERE {
+  ?material a eco:MaterialType ;
+            rdfs:label "PET Bottles" .
+  ?point    a eco:CollectionPoint ;
+            eco:acceptsMaterial ?material ;
+            rdfs:label ?pointName ;
+            schema:address ?address .
+  OPTIONAL { ?point eco:openingHours ?hours }
+}
+ORDER BY ?pointName

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+                  xmlns:pk="urn:ecocollect:pickup">
+  <soapenv:Header/>
+  <soapenv:Body>
+    <pk:GetPickupStatus>
+      <pk:requestId>1</pk:requestId>
+    </pk:GetPickupStatus>
+  </soapenv:Body>
+</soapenv:Envelope>

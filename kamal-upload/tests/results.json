@@ -1,0 +1,302 @@
+[
+  {
+    "id": "F01",
+    "kind": "Functional",
+    "title": "Registration creates a signed-in contributor",
+    "setup": "Anonymous session with CSRF token from GET /api/auth/me",
+    "input": "POST /api/auth/register {full_name, email:new.user@\u2026, password:GreenBin42}",
+    "expected": "201 Created; session signed in; role forced to contributor",
+    "observed": "HTTP 201; /auth/me -> role=contributor, signed in as new.user@ecocollect.test",
+    "result": "PASS"
+  },
+  {
+    "id": "F02",
+    "kind": "Functional",
+    "title": "Registration validation (server-side)",
+    "setup": "Anonymous session",
+    "input": "Invalid name/email/weak password; then an existing email",
+    "expected": "422 with per-field messages for full_name, email, password; duplicate email rejected",
+    "observed": "HTTP 422 fields=['email', 'full_name', 'password']; duplicate email -> HTTP 422 'An account with this email already exists.'",
+    "result": "PASS"
+  },
+  {
+    "id": "F03",
+    "kind": "Functional",
+    "title": "Sign-in success and failure",
+    "setup": "Seeded user chidi@ecocollect.test",
+    "input": "POST /api/auth/login with wrong then correct password",
+    "expected": "401 generic message for wrong password; 200 and a new session id for correct password",
+    "observed": "wrong password -> 401 'Incorrect email or password.'; correct -> 200; session id regenerated: True",
+    "result": "PASS"
+  },
+  {
+    "id": "F04",
+    "kind": "Functional",
+    "title": "Role-based access to API resources",
+    "setup": "Signed-in contributor, officer and admin",
+    "input": "GET /api/summary?scope=all and GET /api/users per role",
+    "expected": "contributor 403 / officer 200 on summary(all); officer 403 / admin 200 on users",
+    "observed": "contributor summary(all)=403, officer summary(all)=200, officer /users=403, admin /users=200",
+    "result": "PASS"
+  },
+  {
+    "id": "F05",
+    "kind": "Functional",
+    "title": "Material directory search and filters",
+    "setup": "Guest (not signed in); 15 seeded materials",
+    "input": "GET /api/material-types?q=bottle | ?category=3 | ?point=3 | ?q=zzzz-nothing",
+    "expected": "Keyword matches name/description; category and collection-point filters; empty result set",
+    "observed": "q=bottle -> ['Clear Glass Bottles', 'Coloured Glass Bottles', 'HDPE Containers', 'PET Bottles']; category=3 -> {'Metals'}; point=3 -> 4 items; nonsense -> 0",
+    "result": "PASS"
+  },
+  {
+    "id": "F06",
+    "kind": "Functional",
+    "title": "Material details permitted for the current user",
+    "setup": "Guest, contributor and admin",
+    "input": "GET /api/material-types/1",
+    "expected": "Guest: public fields only; signed-in: + handling notes; admin: + statistics",
+    "observed": "guest keys=[], contributor has notes=True, admin has stats=True; accepted at ['Kubwa Community Drop-off', 'Wuse Green Depot']",
+    "result": "PASS"
+  },
+  {
+    "id": "F07",
+    "kind": "Functional",
+    "title": "Create a pickup request (primary workflow step 1)",
+    "setup": "Signed in as contributor Chidi",
+    "input": "POST /api/pickup-requests {material 1 PET, qty 5, address, date +2d}",
+    "expected": "201 Created, status pending, reference PR-nnnnnn, audit history row",
+    "observed": "HTTP 201; id=13 ref=PR-000013 status=pending Location=/api/pickup-requests/13",
+    "result": "PASS"
+  },
+  {
+    "id": "F08",
+    "kind": "Functional",
+    "title": "Create validation and role rule",
+    "setup": "Contributor Chidi; officer Musa",
+    "input": "Short address + past date; 1 kg cardboard (min 5 kg); officer POST",
+    "expected": "422 with field errors; minimum-quantity rule enforced; officers cannot create requests (403)",
+    "observed": "422 fields=['pickup_address', 'preferred_date']; below minimum -> 422 'Minimum pickup for Corrugated Cardboard is 5 kg.'; officer creating -> 403",
+    "result": "PASS"
+  },
+  {
+    "id": "F09",
+    "kind": "Functional",
+    "title": "Update a pending request and persistence after refresh",
+    "setup": "Request from F07 (pending)",
+    "input": "PATCH {action:update, estimated_qty:6.5}; then GET from a brand-new session + direct SQL",
+    "expected": "200; new value visible after re-login (refresh) and stored in MySQL",
+    "observed": "PATCH 200; new session GET -> estimated_qty=6.5, notes='Updated note'; MySQL row=6.50",
+    "result": "PASS"
+  },
+  {
+    "id": "F10",
+    "kind": "Functional",
+    "title": "Collection scheduling (officer assigns slot)",
+    "setup": "Officer Musa owns slot 4 (Wuse depot); slot 5 belongs to Grace",
+    "input": "PATCH /api/pickup-requests/{id} {action:schedule, slot_id}",
+    "expected": "403 for another officer's slot; 422 if depot does not accept material; 200 scheduled for own slot",
+    "observed": "other officer's slot -> 403; depot not accepting material -> 422 'The depot for that slot does not accept this material.'; own slot -> 200 status=scheduled slot=4",
+    "result": "PASS"
+  },
+  {
+    "id": "F11",
+    "kind": "Functional",
+    "title": "Status transition rules (state machine)",
+    "setup": "Seeded requests 1 (collected), 9 and 10 (pending)",
+    "input": "Confirm a pending request; cancel a collected one; cancel then edit",
+    "expected": "Illegal transitions return 409 Conflict; legal ones succeed",
+    "observed": "confirm pending -> 409; cancel collected -> 409; cancel pending -> 200 (cancelled); edit cancelled -> 409",
+    "result": "PASS"
+  },
+  {
+    "id": "F12",
+    "kind": "Functional",
+    "title": "Officer confirmation \u2013 atomic transaction",
+    "setup": "Request scheduled in Musa's slot (F10)",
+    "input": "POST /api/collections {request_id, collected_qty:4.8}",
+    "expected": "201; collections row + status collected + history in one transaction; repeat -> 409",
+    "observed": "POST 201; DB row: ['collected', '4.80', '2']; history: ['pending', 'scheduled', 'collected']; second confirmation -> 409",
+    "result": "PASS"
+  },
+  {
+    "id": "F13",
+    "kind": "Functional",
+    "title": "Transaction integrity: no partial writes, no double confirmation",
+    "setup": "Requests 6 and 7 scheduled in Musa's slot",
+    "input": "Negative quantity; then 4 simultaneous POST /api/collections for request 7",
+    "expected": "422 with nothing written; row locking (SELECT \u2026 FOR UPDATE) lets exactly one confirmation succeed",
+    "observed": "invalid qty -> 422, request 6 still 'scheduled'; 4 concurrent confirmations of #7 -> [201, 409, 409, 409]; collections rows for #7 = 1",
+    "result": "PASS"
+  },
+  {
+    "id": "F14",
+    "kind": "Functional",
+    "title": "Mandatory edge case: only confirmed quantities enter summaries",
+    "setup": "Contributor Chidi's summary",
+    "input": "Create a 9999 kg request, schedule it, then confirm 25 kg",
+    "expected": "Summary unchanged until confirmation, then increases by exactly 25 (not the 9999 estimate)",
+    "observed": "kg before=34.95, after 9999-kg pending request=34.95, after scheduling=34.95, after officer confirms 25 kg=59.95",
+    "result": "PASS"
+  },
+  {
+    "id": "F15",
+    "kind": "Functional",
+    "title": "Mandatory edge case: contributors cannot confirm own pickup or alter quantities",
+    "setup": "Chidi's scheduled request #6; collection #1 recorded by Musa; request #900 contributed by officer Musa",
+    "input": "Contributor POST /collections, PATCH status=collected, PATCH /collections/1; officer confirms own request; Grace confirms Musa's slot",
+    "expected": "All 403; database values unchanged",
+    "observed": "contributor POST /collections -> 403; PATCH status=collected -> 403; PATCH /collections/1 -> 403; officer confirming own request -> 403 'You cannot confirm a pickup you requested yourself.'; unassigned officer -> 403; qty still 11.40, #6 still scheduled",
+    "result": "PASS"
+  },
+  {
+    "id": "F16",
+    "kind": "Functional",
+    "title": "Retrieve the current user's workflow records",
+    "setup": "Contributors Chidi and Fatima",
+    "input": "GET /api/pickup-requests?mine=1 and ?mine=0",
+    "expected": "Only the caller's own records, even when mine=0 is requested",
+    "observed": "Chidi ?mine=1 -> 5 records, owners={4}; Fatima ?mine=0 (tries to list all) -> owners={5}",
+    "result": "PASS"
+  },
+  {
+    "id": "F17",
+    "kind": "Functional",
+    "title": "REST rejection paths return correct status codes",
+    "setup": "Various clients",
+    "input": "Unknown route, wrong method, malformed JSON, missing id",
+    "expected": "404, 405 (+Allow header), 400, 404 \u2013 JSON error body",
+    "observed": "unknown route 404; DELETE /summary 405 Allow: GET; malformed JSON 400; missing record 404; all JSON error bodies",
+    "result": "PASS"
+  },
+  {
+    "id": "F18",
+    "kind": "Functional",
+    "title": "SOAP GetPickupStatus + XML parsing with same access rules as REST",
+    "setup": "Request #1 belongs to Chidi",
+    "input": "SOAP envelope GetPickupStatus(1) as Chidi, Fatima and anonymous; fetch ?wsdl",
+    "expected": "Owner gets XML response matching REST; others get SOAP Faults NotFound / Unauthenticated",
+    "observed": "owner -> HTTP 200, parsed status=collected, collectedQty=11.40 (REST says collected/11.4); other contributor -> 500 Client.NotFound; anonymous -> 500 Client.Unauthenticated; WSDL well-formed",
+    "result": "PASS"
+  },
+  {
+    "id": "F19",
+    "kind": "Functional",
+    "title": "SPARQL queries over the RDF/Turtle graph",
+    "setup": "semantic/ecocollect.ttl generated from MySQL",
+    "input": "python3 semantic/run_sparql.py (Q1 PET Bottles, Q2 Plastics)",
+    "expected": "Q1 returns Wuse Green Depot and Kubwa Community Drop-off; Q2 joins acceptsMaterial+inCategory",
+    "observed": "graph: 182 triples, 44 resources; Q1 rows=2 (Wuse, Kubwa); Q2 rows=2",
+    "result": "PASS"
+  },
+  {
+    "id": "F20",
+    "kind": "Functional",
+    "title": "Admin CRUD on material types",
+    "setup": "Signed in as admin",
+    "input": "POST, PUT, duplicate POST, DELETE (unused), DELETE (has requests)",
+    "expected": "201, 200, 422 duplicate, hard delete when unused, soft-deactivate when referenced",
+    "observed": "create 201; update 200 -> 'Polystyrene (EPS) Trays'; duplicate name 422; delete unused -> {'deleted': True}; delete used -> deactivated=True",
+    "result": "PASS"
+  },
+  {
+    "id": "S01",
+    "kind": "Security",
+    "title": "Unauthenticated access",
+    "setup": "No session",
+    "input": "GET/POST private API routes; open requests.php",
+    "expected": "401 JSON for API; redirect to sign-in for pages",
+    "observed": "GET list 401; POST create 401; /requests.php -> 302 /login.php?next=%2Frequests.php; summary 401",
+    "result": "PASS"
+  },
+  {
+    "id": "S02",
+    "kind": "Security",
+    "title": "Wrong-role access",
+    "setup": "Contributor and officer sessions",
+    "input": "Contributor creates material / schedules / opens admin.php; officer changes a role",
+    "expected": "403 Forbidden (404 where the record is not visible)",
+    "observed": "contributor create material 403; schedule another's request 404 (not visible); officer promote user 403; contributor admin.php 403; contributor slots 403",
+    "result": "PASS"
+  },
+  {
+    "id": "S03",
+    "kind": "Security",
+    "title": "Another user's record (IDOR)",
+    "setup": "Fatima signed in; records 1 and 6 belong to Chidi",
+    "input": "GET/PATCH another contributor's request ids",
+    "expected": "404 (no disclosure) and no change",
+    "observed": "Fatima GET Chidi's #1 -> 404; cancel #6 -> 404; edit #6 -> 404; #6 still scheduled",
+    "result": "PASS"
+  },
+  {
+    "id": "S04",
+    "kind": "Security",
+    "title": "SQL injection input",
+    "setup": "Guest",
+    "input": "Classic payloads in search, login, numeric filter and path",
+    "expected": "Treated as data by prepared statements / validation; no extra rows, no SQL errors",
+    "observed": "search payload -> 200 with 0 results; login payload -> 422; category payload -> 422; path payload -> 404; users table intact (8 rows)",
+    "result": "PASS"
+  },
+  {
+    "id": "S05",
+    "kind": "Security",
+    "title": "Script (XSS) input",
+    "setup": "Contributor session",
+    "input": "<script> in name, <b> in address, <img onerror>/<script> in notes",
+    "expected": "Rejected where HTML is never valid; otherwise stored as data and output-escaped; CSP blocks inline script",
+    "observed": "script in name -> 422; HTML in address -> 422; script in notes stored verbatim as JSON string, rendered with textContent; CSP: default-src 'self'; img-src 'self' data:\u2026",
+    "result": "PASS"
+  },
+  {
+    "id": "S06",
+    "kind": "Security",
+    "title": "Missing / invalid CSRF token",
+    "setup": "Signed-in contributor and officer",
+    "input": "POST/PATCH without X-CSRF-Token, with a forged token, then with the real token",
+    "expected": "403 csrf_invalid unless the session token matches",
+    "observed": "missing token -> 403 csrf_invalid; invalid token -> 403; PATCH without token -> 403; valid token -> 201",
+    "result": "PASS"
+  },
+  {
+    "id": "S07",
+    "kind": "Security",
+    "title": "Password hashing",
+    "setup": "Account created in F01",
+    "input": "SELECT password_hash FROM users",
+    "expected": "bcrypt hash via password_hash(); never plaintext",
+    "observed": "stored value starts with $2y$10$\u2026 (bcrypt, cost 10), plaintext absent",
+    "result": "PASS"
+  },
+  {
+    "id": "S08",
+    "kind": "Security",
+    "title": "Secure session cookie and headers",
+    "setup": "Any request",
+    "input": "Inspect Set-Cookie and response headers",
+    "expected": "HttpOnly, SameSite=Strict (Secure on HTTPS), anti-framing, nosniff, CSP",
+    "observed": "Set-Cookie: ECOSESSID=pbdfr46njhpagctgousll89qa4; path=/; HttpOnly; SameSite=Strict; X-Frame-Options=DENY; Secure flag added automatically over HTTPS",
+    "result": "PASS"
+  },
+  {
+    "id": "S09",
+    "kind": "Security",
+    "title": "Sign-in throttling",
+    "setup": "One session",
+    "input": "6 wrong passwords in a row",
+    "expected": "5 \u00d7 401 then 429 Too Many Requests",
+    "observed": "attempt codes: [401, 401, 401, 401, 401, 429]",
+    "result": "PASS"
+  },
+  {
+    "id": "S10",
+    "kind": "Security",
+    "title": "Server-side authorization re-checked every request",
+    "setup": "Tunde signed in",
+    "input": "Admin deactivates Tunde mid-session",
+    "expected": "Existing session immediately loses access (401)",
+    "observed": "before deactivation 200; after admin deactivates the account 401 (role/status re-read from DB each request)",
+    "result": "PASS"
+  }
+]
