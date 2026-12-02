@@ -1,0 +1,19 @@
+POST http://127.0.0.1:8000/api/pickup-requests
+Content-Type: application/json
+X-CSRF-Token: acb1b1127108…
+
+{"material_type_id": 4, "estimated_qty": 1, "pickup_address": "x", "preferred_date": "2026-12-01"}
+
+HTTP/1.1 422 Unknown Status Code
+Content-Type: application/json; charset=utf-8
+
+{
+  "error": {
+    "code": "validation_failed",
+    "message": "Please correct the highlighted fields.",
+    "fields": {
+      "pickup_address": "Pickup address must be at least 5 characters.",
+      "preferred_date": "Preferred date cannot be in the past."
+    }
+  }
+}

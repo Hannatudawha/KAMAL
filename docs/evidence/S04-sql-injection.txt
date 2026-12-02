@@ -1,0 +1,13 @@
+GET http://127.0.0.1:8000/api/material-types?q=%27+OR+%271%27%3D%271%27+--+
+
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{
+  "data": [],
+  "meta": {
+    "total": 0,
+    "page": 1,
+    "per_page": 20
+  }
+}

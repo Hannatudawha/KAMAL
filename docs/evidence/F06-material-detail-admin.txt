@@ -1,0 +1,44 @@
+GET http://127.0.0.1:8000/api/material-types/1
+
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{
+  "data": {
+    "id": 1,
+    "name": "PET Bottles",
+    "unit": "kg",
+    "description": "Clear and green PET (#1) drink bottles.",
+    "category": {
+      "id": 1,
+      "name": "Plastics",
+      "slug": "plastics"
+    },
+    "is_active": true,
+    "handling_notes": "Rinse, remove caps, flatten.",
+    "min_pickup_qty": 2.0,
+    "accepted_at": [
+      {
+        "id": 4,
+        "name": "Kubwa Community Drop-off",
+        "address": "Plot 7 Market Lane, Kubwa",
+        "city": "Abuja",
+        "opening_hours": "Sat 08:00-14:00"
+      },
+      {
+        "id": 1,
+        "name": "Wuse Green Depot",
+        "address": "12 Recycling Way, Wuse II",
+        "city": "Abuja",
+        "opening_hours": "Mon-Sat 08:00-17:00"
+      }
+    ],
+    "stats": {
+      "total_requests": 1.0,
+      "pending": 0.0,
+      "scheduled": 0.0,
+      "collected": 1.0,
+      "confirmed_qty": 11.4
+    }
+  }
+}

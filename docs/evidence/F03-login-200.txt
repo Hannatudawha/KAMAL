@@ -1,0 +1,18 @@
+POST http://127.0.0.1:8000/api/auth/login
+Content-Type: application/json
+X-CSRF-Token: 244adb37d7dd…
+
+{"email": "chidi@ecocollect.test", "password": "Passw0rd!"}
+
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{
+  "user": {
+    "id": 4,
+    "full_name": "Chidi Contributor",
+    "email": "chidi@ecocollect.test",
+    "role": "contributor"
+  },
+  "csrf_token": "b07dfbb4b18e86dd40129c0e23af096094d0df3543cb5d62133e63b9c5e5ce01"
+}

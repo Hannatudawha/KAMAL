@@ -1,0 +1,15 @@
+POST http://127.0.0.1:8000/api/collections
+Content-Type: application/json
+X-CSRF-Token: e52c9a12af78…
+
+{"request_id": 13, "collected_qty": 9}
+
+HTTP/1.1 409 Conflict
+Content-Type: application/json; charset=utf-8
+
+{
+  "error": {
+    "code": "conflict",
+    "message": "Only scheduled pickups can be confirmed (this one is collected)."
+  }
+}

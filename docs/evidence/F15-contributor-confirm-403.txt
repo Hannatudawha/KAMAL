@@ -1,0 +1,15 @@
+POST http://127.0.0.1:8000/api/collections
+Content-Type: application/json
+X-CSRF-Token: acb1b1127108…
+
+{"request_id": 6, "collected_qty": 50}
+
+HTTP/1.1 403 Forbidden
+Content-Type: application/json; charset=utf-8
+
+{
+  "error": {
+    "code": "forbidden",
+    "message": "Contributors cannot confirm collections, including their own pickups."
+  }
+}

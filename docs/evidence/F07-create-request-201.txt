@@ -1,0 +1,39 @@
+POST http://127.0.0.1:8000/api/pickup-requests
+Content-Type: application/json
+X-CSRF-Token: acb1b1127108…
+
+{"material_type_id": 1, "estimated_qty": 5, "pickup_address": "5 Aminu Kano Cres, Wuse II", "preferred_date": "2026-12-04", "notes": "Blue sacks by the gate"}
+
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{
+  "data": {
+    "id": 13,
+    "reference": "PR-000013",
+    "status": "pending",
+    "material": {
+      "id": 1,
+      "name": "PET Bottles",
+      "unit": "kg",
+      "category": "Plastics"
+    },
+    "estimated_qty": 5.0,
+    "pickup_address": "5 Aminu Kano Cres, Wuse II",
+    "preferred_date": "2026-12-04",
+    "notes": "Blue sacks by the gate",
+    "rejection_reason": null,
+    "created_at": "2026-12-02 16:48:48",
+    "updated_at": "2026-12-02 16:48:48",
+    "contributor": {
+      "id": 4,
+      "name": "Chidi Contributor"
+    },
+    "slot": null,
+    "collection": null,
+    "allowed_actions": [
+      "update",
+      "cancel"
+    ]
+  }
+}

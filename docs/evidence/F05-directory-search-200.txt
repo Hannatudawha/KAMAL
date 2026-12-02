@@ -1,0 +1,66 @@
+GET http://127.0.0.1:8000/api/material-types?q=bottle
+
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{
+  "data": [
+    {
+      "id": 10,
+      "name": "Clear Glass Bottles",
+      "unit": "kg",
+      "description": "Flint glass jars and bottles.",
+      "category": {
+        "id": 4,
+        "name": "Glass",
+        "slug": "glass"
+      },
+      "is_active": true,
+      "point_count": 2
+    },
+    {
+      "id": 11,
+      "name": "Coloured Glass Bottles",
+      "unit": "kg",
+      "description": "Green and amber bottles.",
+      "category": {
+        "id": 4,
+        "name": "Glass",
+        "slug": "glass"
+      },
+      "is_active": true,
+      "point_count": 2
+    },
+    {
+      "id": 2,
+      "name": "HDPE Containers",
+      "unit": "kg",
+      "description": "Milk jugs, detergent and shampoo bottles (#2).",
+      "category": {
+        "id": 1,
+        "name": "Plastics",
+        "slug": "plastics"
+      },
+      "is_active": true,
+      "point_count": 2
+    },
+    {
+      "id": 1,
+      "name": "PET Bottles",
+      "unit": "kg",
+      "description": "Clear and green PET (#1) drink bottles.",
+      "category": {
+        "id": 1,
+        "name": "Plastics",
+        "slug": "plastics"
+      },
+      "is_active": true,
+      "point_count": 2
+    }
+  ],
+  "meta": {
+    "total": 4,
+    "page": 1,
+    "per_page": 20
+  }
+}

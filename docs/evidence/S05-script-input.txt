@@ -1,0 +1,39 @@
+POST http://127.0.0.1:8000/api/pickup-requests
+Content-Type: application/json
+X-CSRF-Token: acb1b1127108…
+
+{"material_type_id": 7, "estimated_qty": 2, "pickup_address": "7 Safe Street, Wuse", "preferred_date": "2026-12-03", "notes": "<img src=x onerror=alert(1)><script>alert(\"xss\")</script>"}
+
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{
+  "data": {
+    "id": 901,
+    "reference": "PR-000901",
+    "status": "pending",
+    "material": {
+      "id": 7,
+      "name": "Aluminium Cans",
+      "unit": "kg",
+      "category": "Metals"
+    },
+    "estimated_qty": 2.0,
+    "pickup_address": "7 Safe Street, Wuse",
+    "preferred_date": "2026-12-03",
+    "notes": "<img src=x onerror=alert(1)><script>alert(\"xss\")</script>",
+    "rejection_reason": null,
+    "created_at": "2026-12-02 16:48:49",
+    "updated_at": "2026-12-02 16:48:49",
+    "contributor": {
+      "id": 4,
+      "name": "Chidi Contributor"
+    },
+    "slot": null,
+    "collection": null,
+    "allowed_actions": [
+      "update",
+      "cancel"
+    ]
+  }
+}

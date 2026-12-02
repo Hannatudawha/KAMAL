@@ -1,0 +1,15 @@
+PATCH http://127.0.0.1:8000/api/collections/1
+Content-Type: application/json
+X-CSRF-Token: acb1b1127108…
+
+{"collected_qty": 99, "remarks": "I had more"}
+
+HTTP/1.1 403 Forbidden
+Content-Type: application/json; charset=utf-8
+
+{
+  "error": {
+    "code": "forbidden",
+    "message": "Contributors cannot alter officer-recorded collection quantities."
+  }
+}

@@ -1,0 +1,81 @@
+GET http://127.0.0.1:8000/api/summary?scope=mine
+
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{
+  "data": {
+    "scope": "mine",
+    "basis": "Officer-confirmed collections only; estimates, pending, cancelled and rejected requests are excluded.",
+    "totals": {
+      "collections": 4,
+      "total_kg": 59.95,
+      "total_items": 0,
+      "contributors": 1
+    },
+    "by_category": [
+      {
+        "category_name": "Paper & Cardboard",
+        "unit": "kg",
+        "qty": "43.75",
+        "collections": 2
+      },
+      {
+        "category_name": "Plastics",
+        "unit": "kg",
+        "qty": "16.20",
+        "collections": 2
+      }
+    ],
+    "by_material": [
+      {
+        "material_name": "Corrugated Cardboard",
+        "category_name": "Paper & Cardboard",
+        "unit": "kg",
+        "qty": "43.75",
+        "collections": 2
+      },
+      {
+        "material_name": "PET Bottles",
+        "category_name": "Plastics",
+        "unit": "kg",
+        "qty": "16.20",
+        "collections": 2
+      }
+    ],
+    "recent": [
+      {
+        "reference": "PR-000014",
+        "material_name": "Corrugated Cardboard",
+        "unit": "kg",
+        "collected_qty": "25.00",
+        "confirmed_at": "2026-12-02 16:48:49",
+        "contributor_name": "Chidi Contributor"
+      },
+      {
+        "reference": "PR-000013",
+        "material_name": "PET Bottles",
+        "unit": "kg",
+        "collected_qty": "4.80",
+        "confirmed_at": "2026-12-02 16:48:48",
+        "contributor_name": "Chidi Contributor"
+      },
+      {
+        "reference": "PR-000001",
+        "material_name": "PET Bottles",
+        "unit": "kg",
+        "collected_qty": "11.40",
+        "confirmed_at": "2026-11-22 16:48:48",
+        "contributor_name": "Chidi Contributor"
+      },
+      {
+        "reference": "PR-000002",
+        "material_name": "Corrugated Cardboard",
+        "unit": "kg",
+        "collected_qty": "18.75",
+        "confirmed_at": "2026-11-22 16:48:48",
+        "contributor_name": "Chidi Contributor"
+      }
+    ]
+  }
+}

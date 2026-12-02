@@ -1,0 +1,12 @@
+Signed in as Fatima Contributor (contributor)
+
+SOAP Fault Client.NotFound: Pickup request not found.
+
+--- raw request ---
+<?xml version="1.0" encoding="UTF-8"?>
+<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" xmlns:ns1="urn:ecocollect:pickup"><SOAP-ENV:Body><ns1:GetPickupStatus><ns1:requestId>1</ns1:requestId></ns1:GetPickupStatus></SOAP-ENV:Body></SOAP-ENV:Envelope>
+
+--- raw response ---
+<?xml version="1.0" encoding="UTF-8"?>
+<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/"><SOAP-ENV:Body><SOAP-ENV:Fault><faultcode>Client.NotFound</faultcode><faultstring>Pickup request not found.</faultstring></SOAP-ENV:Fault></SOAP-ENV:Body></SOAP-ENV:Envelope>
+

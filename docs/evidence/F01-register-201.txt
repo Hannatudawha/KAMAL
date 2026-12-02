@@ -1,0 +1,18 @@
+POST http://127.0.0.1:8000/api/auth/register
+Content-Type: application/json
+X-CSRF-Token: 18acf73774e8…
+
+{"full_name": "Test Contributor", "email": "new.user@ecocollect.test", "phone": "+234 800 111 2222", "password": "GreenBin42", "password_confirm": "GreenBin42"}
+
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+
+{
+  "user": {
+    "id": 8,
+    "full_name": "Test Contributor",
+    "email": "new.user@ecocollect.test",
+    "role": "contributor"
+  },
+  "csrf_token": "ed38628dafae9e23bca82c9c8f7c9644f90e0a2184478d8b5ca16cb03f39f6bb"
+}
